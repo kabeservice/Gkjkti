@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Family Tree</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2a27;--mute:#7a766d;--line:#d6cfc1;--acc:#2f6f5e;--sel:#dff0ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b19;--card:#292723;--ink:#f0ece4;--mute:#9b968b;--line:#4a463e;--acc:#6fc4ab;--sel:#24403a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1b19;--card:#292723;--ink:#f0ece4;--mute:#9b968b;--line:#4a463e;--acc:#6fc4ab;--sel:#24403a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif;padding-bottom:150px}
+.hd{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1{font:700 20px Georgia,serif;margin:0 0 8px}
+input,select,button{font:16px system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 12px;width:100%}
+button{background:var(--acc);color:#fff;border:0;font-weight:600;cursor:pointer}
+button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button.s{width:auto;padding:6px 12px;font-size:13px;background:none;color:var(--mute);border:1px solid var(--line)}
+#sug{margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#sug:empty{display:none}
+.sg{padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
+.sg:first-child{border-top:0}
+.sg small{display:block;color:var(--mute);font-size:12px}
+.sg.add{color:var(--acc);font-weight:600}
+main{padding:12px 10px;overflow-x:auto}
+.n{margin-left:14px;border-left:1.5px solid var(--line)}
+main>.n{margin-left:2px;border-left:0}
+.r{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;white-space:nowrap;cursor:pointer;width:max-content;min-width:150px}
+.r.sel{background:var(--sel);outline:1.5px solid var(--acc)}
+.c{width:22px;text-align:center;color:var(--mute);flex:none}
+.ct{font-size:12px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:0 6px}
+.empty{color:var(--mute);text-align:center;padding:40px 16px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+#bar b{font-size:17px}
+#path{font-size:12.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 8px}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.add2{display:flex;gap:8px;margin-bottom:8px}
+.add2 button{width:90px}
+#msg{font-size:12.5px;color:var(--acc);min-height:16px;margin-bottom:4px}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}
+#sheet.h{display:none}
+.sh{background:var(--bg);width:100%;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+.sh h2{margin:0;font:700 19px Georgia,serif}
+.sh label{font-size:12.5px;color:var(--mute);margin-bottom:-6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.seg button.on{border-color:var(--acc);background:var(--sel)}
+#pv{font-size:13px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+
+[hidden]{display:none!important}
+body{padding-bottom:210px}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08);padding-bottom:env(safe-area-inset-bottom,0px)}
+#card{padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+#card b{font-size:17px}
+#tabs{display:grid;grid-template-columns:1fr 1fr}
+#tabs button{background:none;color:var(--mute);border-radius:0;padding:14px 0;font-size:15px}
+#tabs button.on{color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pn{margin:14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;display:grid;gap:10px}
+.pn h2{margin:0;font:700 17px Georgia,serif}.pn p{margin:0;color:var(--mute);font-size:13.5px}
+textarea{font:16px system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:11px 12px;width:100%}
+#ssug{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}#ssug:empty{display:none}
+#chip{background:var(--sel);border:1px solid var(--acc);border-radius:10px;padding:10px 12px}#chip small{display:block;color:var(--mute);font-size:12px}
+#smsg{margin:0 14px;color:var(--acc);font-size:14px;min-height:20px}
+#tabs{grid-template-columns:repeat(3,1fr)}#tabs button{font-size:14px}
+.btns button{padding:11px 4px;font-size:14px}
+#csug{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}#csug:empty{display:none}
+.chip{display:inline-block;background:var(--sel);border:1px solid var(--acc);border-radius:16px;padding:5px 12px;margin:0 6px 6px 0;font-size:14px;cursor:pointer}
+.sum{font-size:13.5px;color:var(--mute)}.sum b{color:var(--ink)}
+.r.meet{outline:2px solid #c9962b;background:var(--sel)}
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lk{display:flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}.lk.on{border-color:var(--acc)}
+.lk i{width:18px;height:18px;border-radius:50%;display:inline-block;border:1px solid var(--line)}
+#pinov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end}#pinov.h{display:none}
+#pi{text-align:center;letter-spacing:8px;font-size:22px}
+.dng{background:#b3382c}
+#lsug,#xsug{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}#lsug:empty,#xsug:empty{display:none}
+#xchip{background:var(--sel);border:1px solid #b3382c;border-radius:10px;padding:10px 12px}#xchip small{display:block;color:var(--mute);font-size:12px}
+#fsug,#flsug{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}#fsug:empty,#flsug:empty{display:none}
+#fchip{background:var(--sel);border:1px solid var(--acc);border-radius:10px;padding:10px 12px}#fchip small{display:block;color:var(--mute);font-size:12px}
+.ch{position:relative;margin:0 auto}
+.nd{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 6px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;font-size:12.5px;line-height:1.15;cursor:pointer;overflow:hidden;word-break:break-word}
+.nd.ip{border-color:var(--acc)}.nd.sel{background:var(--sel);border:2.5px solid var(--acc);font-weight:600}.nd.meet{border:3px solid #c9962b}
+.ch svg{position:absolute;left:0;top:0;pointer-events:none}.ch path{fill:none;stroke:var(--line);stroke-width:1.5}.ch path.hi{stroke:var(--acc);stroke-width:2.5}
+.gl{position:absolute;left:0;width:30px;text-align:center;font-size:11px;color:var(--mute)}
+.bd{position:absolute;left:0;border-radius:8px;background:var(--sel);opacity:.35}
+#ask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end}#ask.h{display:none}
+#al button{text-align:left}#al small{color:var(--mute);font-weight:400}
+
+.sg{display:flex;justify-content:space-between;align-items:center;gap:10px}.sg>div{min-width:0}
+.bc{flex:none;font-size:12.5px;font-weight:600;color:var(--acc);background:var(--sel);border-radius:10px;padding:2px 9px;white-space:nowrap}.bc.z{color:var(--mute);background:none;font-weight:400}
+#sug{position:absolute;left:14px;right:14px;z-index:8;max-height:50vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.cap{padding:5px 14px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}.cap:empty{display:none}
+body{padding-bottom:calc(var(--dh,210px) + 24px)}body.cv{padding-bottom:0;overflow:hidden}
+#tree.vp{position:relative;overflow:hidden;padding:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#tree.vp .ch{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;will-change:transform}
+#zb{position:fixed;right:12px;bottom:calc(var(--dh,210px) + 12px);display:grid;gap:8px;z-index:7}
+#zb button{width:44px;height:44px;padding:0;font-size:22px;border-radius:50%;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.gl{width:40px;line-height:1.15}.gl b{color:var(--acc);font-size:12px}
+.nd.gp{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:3px 4px;text-align:left;cursor:default}
+.gh{font-size:10.5px;color:var(--mute);text-align:center;height:15px;line-height:15px}
+.gg{display:grid;gap:0 4px}
+.gn{font-size:12.5px;line-height:18px;height:18px;padding:0 4px;border-radius:5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gn.sel{background:var(--sel);outline:1.5px solid var(--acc);font-weight:600}.gn.meet{outline:2px solid #c9962b}
+.cb{position:absolute;transform:translateX(-50%);background:var(--acc);color:#fff;font-size:10.5px;font-weight:600;line-height:14px;padding:0 6px;border-radius:8px;pointer-events:none}
+.lvs{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}
+.lc,.lt{flex:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px 10px;text-align:center;line-height:1.1}.lt{background:var(--sel);border-color:var(--acc)}
+.lc small,.lt small{display:block;font-size:10.5px;color:var(--mute)}.lc b,.lt b{font-size:15px}
+
+.n{margin-left:10px}.r{width:100%;min-width:0;padding:9px 8px}.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.ct{flex:none}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:8px}.cap button.s{padding:3px 9px;font-size:12px;white-space:nowrap}
+.nd.col{border-style:dashed}
+#bchip{background:var(--sel);border:1px solid var(--acc);border-radius:10px;padding:10px 12px}#bchip small{display:block;color:var(--mute);font-size:12px}
+#bsug{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}#bsug:empty{display:none}
+
+.sr{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
+.sc{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);cursor:pointer;max-width:100%;white-space:nowrap}
+.sc i{font-style:normal;color:var(--mute);font-size:12px}.sc.op{border-color:var(--acc)}.sc.sel{background:var(--sel);border-color:var(--acc);font-weight:600}
+.sb{margin:2px 0 4px 8px;padding-left:10px;border-left:2px solid var(--line)}.sl{font-size:12px;color:var(--mute);margin-top:6px}
+.sbr{display:flex;align-items:center;gap:8px}.sbr b{width:22px;text-align:right;color:var(--mute);font-weight:600}
+body.vo #ts,body.vo #ba{display:none}body.vo #tabs{grid-template-columns:1fr 1fr}body.vo .btns{grid-template-columns:1fr 1fr}
+</style></head><body>
+<div id="vw">
+ <div class="hd"><div style="display:flex;justify-content:space-between;align-items:center"><h1>Family Tree <span id="sdot" style="font-size:11px" title=""></span></h1><button class="s" id="vt">List view</button></div><input id="q" placeholder="Search a name to view the lineage…" autocomplete="off" enterkeyhint="search"><div id="sug"></div></div>
+ <div id="cap" class="cap"><span id="capt"></span><span style="display:flex;gap:6px"><button class="s" id="xa">Expand all</button><button class="s" id="ca">Collapse all</button></span></div>
+ <main id="tree"></main>
+ <div id="zb" hidden><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zf" aria-label="Fit all">⤢</button></div>
+</div>
+<div id="cm" hidden>
+ <div class="hd"><h1>Compare</h1><input id="cq" placeholder="Add a person (2 to 5)…" autocomplete="off"><div id="csug"></div></div>
+ <section class="pn"><div id="chips"></div><div id="csum" class="sum"></div></section>
+ <main id="cres"></main>
+ <div id="cact" class="pn" hidden><div class="two"><button id="cpng">Download image</button><button class="g" id="cpdf">Download PDF</button></div><div id="cmsg" class="sum"></div></div>
+</div>
+<div id="st" hidden>
+ <div class="hd"><h1>Settings</h1></div>
+ <section class="pn"><h2>Add a lineage</h2><p>Type the person first, then father, grandfather… One lineage per line. It joins the tree wherever the names match.</p><textarea id="lin" rows="4" placeholder="Ali Omar Yusuf Ibrahim"></textarea><div id="lsug"></div><button id="addlin">Add lineage</button></section>
+ <section class="pn"><h2>Add a descendant</h2><p>Find the parent, then type the new name.</p><input id="sq" placeholder="Find the parent…" autocomplete="off"><div id="ssug"></div><div id="chip" hidden></div>
+  <div id="addbox" hidden style="display:grid;gap:8px"><input id="dn" placeholder="New name" autocomplete="off"><div class="two"><button id="adc">Add descendant</button><button class="g" id="adf">Add as father</button></div></div></section>
+ <section class="pn"><h2>Add siblings</h2><p>Type the father’s name, then his father (like “Harbi Wais”) and pick him. Then write the children’s names: press Enter after each name to get the next number. Tap Add when you’re done.</p><input id="bq" placeholder="Find the father…" autocomplete="off"><div id="bsug"></div><div id="bchip" hidden></div>
+  <div id="bbox" hidden style="display:grid;gap:8px"><div id="bl" style="display:grid;gap:8px"></div><button id="bgo">Add</button></div></section>
+ <div id="smsg"></div>
+ <section class="pn"><h2>Look</h2><p>Also used for the downloaded images.</p><div id="looks" class="looks"></div></section>
+ <section class="pn"><h2>Fix a lineage</h2><p>Added the wrong ancestors? Find the person, then type the correct ancestors (father first, then grandfather…). The person moves to the right line, with everyone below them. Needs the delete PIN.</p><input id="fq" placeholder="Find the person…" autocomplete="off"><div id="fsug"></div><div id="fchip" hidden></div>
+ <div id="fbox" hidden style="display:grid;gap:8px"><textarea id="fl" rows="2" placeholder="Father  Grandfather  …"></textarea><div id="flsug"></div><label style="font-size:13.5px;color:var(--mute)"><input type="checkbox" id="fcl" checked style="width:auto"> Remove the old ancestors if nothing else hangs from them</label><button id="fgo">Fix lineage</button></div></section>
+ <section class="pn"><h2>Delete</h2><p>Find a person, then choose what to remove: just them and everyone below, or a stretch of the lineage from them up to an ancestor. Needs the delete PIN.</p><input id="xq" placeholder="Find the person…" autocomplete="off"><div id="xsug"></div><div id="xchip" hidden></div>
+ <div id="xopt" hidden style="display:grid;gap:8px"><select id="xm"><option value="sub">This person and everyone below</option><option value="str">A stretch of the lineage, up to an ancestor…</option></select>
+ <div id="xstr" hidden style="display:grid;gap:8px"><select id="xto"></select><select id="xk"><option value="keep">Keep the people below, reconnect them above</option><option value="all">Delete the people below too</option></select></div></div>
+ <button class="dng" id="xdel" hidden>Delete…</button></section>
+ <section class="pn"><h2>Data</h2><p id="cnt"></p><p id="syn"></p><button class="g" id="sync">Sync now</button><button class="g" id="rst">Start over</button></section>
+</div>
+<div id="dock"><div id="card"><b id="sn"></b><div id="path"></div><div id="lv"></div><div class="btns"><button class="g" id="ba">+ Descendant</button><button class="g" id="bcp">+ Compare</button><button id="bd">Download</button></div></div>
+<nav id="tabs"><button id="tv" class="on">🌳 View</button><button id="tc">⚖️ Compare</button><button id="ts">⚙️ Settings</button></nav></div>
+<div id="ask" class="h"><div class="sh"><h2 id="ak"></h2><div id="al" style="display:grid;gap:8px"></div><button class="g" id="ax">Cancel</button></div></div>
+<div id="pinov" class="h"><div class="sh"><h2 id="pt"></h2><input id="pi" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off"><div id="pe" style="color:#b3382c;min-height:18px"></div><button id="pgo">Unlock</button><button class="g" id="pcx">Cancel</button></div></div>
+<div id="sheet" class="h"><div class="sh">
+ <h2>Download lineage</h2><div id="shp" style="color:var(--mute)"></div>
+ <label for="from">Start from (counting back from this person)</label><select id="from"></select>
+ <label>Format</label><div class="seg"><button id="fp" class="on">Image (PNG)</button><button id="ff">PDF</button></div>
+ <div id="pv"></div>
+ <button id="go">Download</button><button class="g" id="cx">Close</button>
+ <div id="dmsg" style="font-size:13px;color:var(--mute)"></div>
+</div></div>
+<script>
+/*@MODE@*/const GEN_MODE='admin';/*@END@*/
+const GEN_VER='2026-12-07 · v6';
+const VIEW=GEN_MODE==='view',EMB=GEN_MODE==='admin-embed',LSK=VIEW?'famtree3v':'famtree3';
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let people=[],nid=1,sel=null,tgt=null,fmt='png',closed=new Set(),lexp=new Set(),anchor=null,DM={},DL=null;
+const DEF=['Hassan Harbi Wais Abdallah Yabeh Aden Erek Sahal Ali Yonis Abdallah Wakron (Urweyene)','Abdirahman Khaireh Wais Abdallah Yabeh Aden Erek Sahal Ali Yonis Abdallah Wakron (Urweyene)'];
+const by=id=>people.find(x=>x.id===id),kids=id=>people.filter(x=>x.f===id);
+function chain(id){const a=[];let p=by(id);while(p){a.push(p);p=p.f?by(p.f):null}return a}
+const FB={key:'AIzaSyAJl3i2tVorOg4xlQGEOR-224vAXmXN8ME',proj:'jkti-d2795'};
+const GDOC=`https://firestore.googleapis.com/v1/projects/${FB.proj}/databases/(default)/documents/fc_state/genealogy`;
+function _toFS(v){if(v===null||v===undefined)return{nullValue:null};if(typeof v==='boolean')return{booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return{stringValue:v};if(Array.isArray(v))return{arrayValue:{values:v.map(_toFS)}};if(typeof v==='object')return{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,_toFS(x)]))}};return{stringValue:String(v)}}
+function _fromFS(f){if(!f)return null;if('nullValue' in f)return null;if('booleanValue' in f)return f.booleanValue;if('integerValue' in f)return Number(f.integerValue);if('doubleValue' in f)return f.doubleValue;if('stringValue' in f)return f.stringValue;if('arrayValue' in f)return(f.arrayValue.values||[]).map(_fromFS);if('mapValue' in f)return Object.fromEntries(Object.entries(f.mapValue.fields||{}).map(([k,x])=>[k,_fromFS(x)]));return null}
+async function remoteGet(){try{const r=await fetch(GDOC+'?key='+FB.key);if(r.status===404)return{missing:true};if(!r.ok)return null;const d=await r.json(),f=d.fields||{};return{people:_fromFS(f.people)||[],nid:_fromFS(f.nid)||1}}catch(e){return null}}
+async function remoteSet(){try{const fields={people:_toFS(people),nid:_toFS(nid),updatedAt:_toFS(new Date().toISOString())};
+  const r=await fetch(GDOC+'?key='+FB.key+'&'+Object.keys(fields).map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields})});return r.ok}catch(e){return false}}
+const sig=()=>JSON.stringify({p:people,n:nid});
+let remoteReady=false,dirty=false,lastSig='',pushT=null,syncSt='connecting';
+try{dirty=localStorage.getItem('famtree3dirty')==='1'}catch(e){}
+function setSync(st){syncSt=st;const ic=st==='live'?'🟢':st==='offline'?'🔴':'🟡',tx=st==='live'?'Synced with the shared store':st==='offline'?(VIEW?'Offline — showing the last saved copy':'Not synced — changes are saved on this device and will upload when online'):'Syncing…';
+  $('sdot').textContent=ic;$('sdot').title=tx;if($('syn'))$('syn').textContent=ic+' '+tx}
+function save(){try{localStorage.setItem(LSK,JSON.stringify({people,nid,sel}))}catch(e){}
+  const g=sig();if(g!==lastSig){lastSig=g;if(!VIEW){dirty=true;try{localStorage.setItem('famtree3dirty','1')}catch(e){}clearTimeout(pushT);pushT=setTimeout(push,800)}}}
+async function push(){if(VIEW||!remoteReady||!dirty)return;setSync('connecting');if(await remoteSet()){dirty=false;try{localStorage.removeItem('famtree3dirty')}catch(e){}setSync('live')}else setSync('offline')}
+async function pull(){const r=await remoteGet();if(!r){setSync('offline');return}remoteReady=true;
+  if(r.missing){if(!VIEW&&people.length){dirty=true;await push()}else setSync('live');return}
+  if(dirty&&!VIEW){await push();return}
+  const g=JSON.stringify({p:r.people,n:r.nid});
+  if(g!==sig()){const n0=people.length;people=r.people;nid=r.nid;if(!(sel&&by(sel)))sel=people.length?people[people.length-1].id:null;lastSig=g;
+    try{localStorage.setItem(LSK,JSON.stringify({people,nid,sel}))}catch(e){}
+    if(people.length!==n0)needFit=true;refreshUI()}
+  setSync('live')}
+function refreshUI(){if(!$('vw').hidden)render();else if(!$('cm').hidden)renderCmp();else if(!$('st').hidden)renderSet()}
+function load(){try{const s=localStorage.getItem(LSK);if(s){const o=JSON.parse(s);people=o.people;nid=o.nid;sel=o.sel;return}}catch(e){}
+  if(!VIEW){DEF.forEach(addLin);sel=people[people.length-1].id}}
+function addLin(line,anc){
+  const names=(line.replace(/\s+/g,' ').trim().match(/[^\s(]+(?:\s*\([^)]*\))?/g)||[]).reverse();let cur=null;
+  names.forEach((n,i)=>{if(i===0&&anc){cur=by(anc);return}let f=people.find(x=>x.name.toLowerCase()===n.toLowerCase()&&(cur?x.f===cur.id:!x.f));
+    if(!f){f={id:nid++,name:n,f:cur?cur.id:null};people.push(f)}cur=f});return cur}
+const sons=p=>{const c=chain(p.id);return c.length>1?'Son of '+c.slice(1,5).map(x=>x.name).join(' › ')+(c.length>5?' …':''):'Top of a line'};
+function openPath(id){chain(id).slice(1).forEach(a=>{closed.delete(a.id);lexp.add(a.id)})}
+function tab(t){if(VIEW&&t==='s')t='v';$('vw').hidden=t!=='v';$('st').hidden=t!=='s';$('cm').hidden=t!=='c';$('tc').classList.toggle('on',t==='c');$('tv').classList.toggle('on',t==='v');$('ts').classList.toggle('on',t==='s');
+  document.body.classList.toggle('cv',t==='v'&&vmode==='chart');if(t==='s'){$('card').style.display='none';renderSet()}else if(t==='c'){$('card').style.display='none';renderCmp()}else{if(people.length!==lastN)needFit=true;lastN=people.length;render(vmode==='list')}window.scrollTo(0,0)}
+$('tv').onclick=()=>tab('v');$('ts').onclick=()=>tab('s');$('tc').onclick=()=>tab('c');
+function pick(id,scroll){sel=id;openPath(id);save();render(scroll)}
+function sibs(ps){
+  return `<div class="sr">${ps.map(p=>{const ks=kids(p.id),o=lexp.has(p.id)&&ks.length;return `<span class="sc${p.id===sel?' sel':''}${o?' op':''}" data-id="${p.id}">${ks.length?`<i>${o?'▾':'▸'}</i>`:''}<span class="nm">${esc(p.name)}</span>${ks.length?`<span class="ct">${DM[p.id]||0}</span>`:''}</span>`}).join('')}</div>`
+  +ps.filter(p=>lexp.has(p.id)&&kids(p.id).length).map(p=>`<div class="sb"><div class="sl">Under ${esc(p.name)}</div>${sibs(kids(p.id))}</div>`).join('')}
+function render(scroll){
+  const roots=people.filter(x=>!x.f),t=$('tree'),ch=vmode==='chart';
+  document.body.classList.toggle('cv',ch&&!$('vw').hidden);t.classList.toggle('vp',ch);$('zb').hidden=!ch||!roots.length;
+  $('cap').hidden=!roots.length;$('capt').textContent=roots.length?people.length+' people · '+Math.max(...people.map(p=>chain(p.id).length))+' generations'+(ch?' · green badge = people below':''):'';
+  if(!roots.length){t.style.height='';t.innerHTML=(VIEW?'<div class="empty">The family tree has not been published yet.</div>':'<div class="empty">Nothing here yet.<br>Open Settings to add a lineage.</div>')}
+  else if(ch){sizeVp();t.innerHTML=chart(roots.map(treeOf),{sel:new Set([sel]),path:new Set(sel&&by(sel)?chain(sel).map(x=>x.id):[]),group:1,cnt:1});
+    if(needFit){fit();needFit=false;anchor=null}else{if(anchor){const q=LAY.pos[anchor.id];if(q){Z.x=anchor.sx-q.cx*Z.s;Z.y=anchor.sy-q.cy*Z.s}anchor=null}applyZ()}if(scroll)centerOn(sel)}
+  else{t.style.height='';DM=dmap();t.innerHTML=sibs(roots)}
+  const p=sel&&by(sel);$('card').style.display=p?'':'none';
+  if(p){$('sn').textContent=p.name;const c=chain(p.id);$('path').textContent=c.length>1?'Son of '+c.slice(1).map(x=>x.name).join(' › '):'Top of this line';
+    const L=levels(p.id),tot=L.reduce((x,y)=>x+y,0),g0=c.length;
+    $('lv').innerHTML=tot?'<div class="lvs"><span class="lt"><small>Total below</small><b>'+tot+'</b></span>'+L.map((n,i)=>({n,i})).reverse().map(o=>'<span class="lc"><small>'+(o.i===0?'Children':'G'+(g0+1+o.i))+'</small><b>'+o.n+'</b></span>').join('')+'</div>':'<div class="lvs"><span class="sum">No descendants</span></div>'}
+  if(scroll&&!ch){const e=document.querySelector('#tree .sc.sel');e&&e.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})}
+  vsug()}
+$('tree').onclick=e=>{if(moved){moved=false;return}
+  const r=e.target.closest('.gn,.sc,.nd');if(!r||!r.dataset.id)return;const id=+r.dataset.id;
+  if(!r.classList.contains('gn')&&kids(id).length){
+    if(vmode==='chart'){const q=LAY&&LAY.pos[id];if(q)anchor={id,sx:q.cx*Z.s+Z.x,sy:q.cy*Z.s+Z.y};closed.has(id)?closed.delete(id):closed.add(id)}
+    else lexp.has(id)?lexp.delete(id):lexp.add(id)}
+  pick(id)};
+$('xa').onclick=()=>{closed.clear();people.forEach(p=>{if(kids(p.id).length)lexp.add(p.id)});needFit=true;render()};
+$('ca').onclick=()=>{lexp.clear();people.forEach(p=>{if(kids(p.id).length)closed.add(p.id)});needFit=true;render()};
+function match(q){const tk=q.toLowerCase().split(/\s+/);
+  return people.filter(p=>{const n=chain(p.id).map(x=>x.name.toLowerCase());if(!n[0].startsWith(tk[0]))return false;let i=1;
+    return tk.slice(1).every(t=>{while(i<n.length){if(n[i++].startsWith(t))return true}return false})}).slice(0,7)}
+const hitsHtml=h=>{const m=dmap();return h.map(p=>`<div class="sg" data-pick="${p.id}"><div><b>${esc(p.name)}</b><small>${esc(sons(p))}</small></div><span class="bc${m[p.id]?'':' z'}">${m[p.id]?'👥 '+m[p.id]+' under':'no descendants'}</span></div>`).join('')};
+function vsug(){const q=$('q').value.trim(),h=q?match(q):[];
+  $('sug').innerHTML=q?(h.length?hitsHtml(h):'<div class="sg add" data-set="1">'+(VIEW?'No match.':'No match. Add it in Settings →')+'</div>'):''}
+$('q').oninput=vsug;$('q').onkeydown=e=>{if(e.key==='Enter'){const f=$('sug').firstElementChild;f&&f.click()}};
+$('sug').onclick=e=>{const s=e.target.closest('.sg');if(!s||(VIEW&&!s.dataset.pick))return;
+  if(s.dataset.pick){$('q').value='';pick(+s.dataset.pick,true)}else{$('lin').value=$('q').value;$('q').value='';tab('s')}};
+$('ba').onclick=()=>{tgt=sel;tab('s');$('dn').focus()};
+/* settings */
+let mt;function smsg(m){$('smsg').textContent=m;clearTimeout(mt);mt=setTimeout(()=>$('smsg').textContent='',4000)}
+function renderSet(){renderDel();renderFix();renderSib();$('cnt').textContent=people.length+' people in the tree. App version '+GEN_VER+'.';const p=tgt&&by(tgt);$('chip').hidden=!p;$('addbox').hidden=!p;
+  if(p){$('chip').innerHTML=`Adding under <b>${esc(p.name)}</b><small>${esc(sons(p))}</small>`;$('adf').style.display=p.f?'none':''}}
+$('sq').oninput=()=>{const q=$('sq').value.trim();$('ssug').innerHTML=q?hitsHtml(match(q)):''};
+$('ssug').onclick=e=>{const s=e.target.closest('.sg');if(!s)return;tgt=+s.dataset.pick;$('sq').value='';$('ssug').innerHTML='';renderSet();$('dn').focus()};
+async function doLin(){const ls=$('lin').value.split('\n').filter(l=>l.trim());if(!ls.length)return smsg('Type a lineage first.');
+  let last=null;for(const l of ls){const r=await addAsk(l);if(r===false){save();renderSet();return smsg('Cancelled.')}last=r||last}
+  $('lin').value='';$('lsug').innerHTML='';if(last){sel=last.id;openPath(sel)}save();renderSet();smsg('Added. Open View to see it.')}
+$('addlin').onclick=()=>{if(!$('lin').value.trim())return smsg('Type a lineage first.');need('add',doLin)};
+function doAdc(){const n=$('dn').value.trim();if(!n)return smsg('Type a name first.');
+  const c={id:nid++,name:n,f:tgt};people.push(c);sel=c.id;openPath(c.id);$('dn').value='';save();renderSet();smsg('Added '+n+' under '+by(tgt).name+'. Add another, or open View.')}
+$('adc').onclick=()=>{if(!$('dn').value.trim())return smsg('Type a name first.');need('add',doAdc)};
+function doAdf(){const n=$('dn').value.trim();if(!n)return smsg('Type a name first.');
+  const f={id:nid++,name:n,f:null};by(tgt).f=f.id;tgt=f.id;sel=f.id;$('dn').value='';save();renderSet();smsg('Added '+n+' as father.')}
+$('adf').onclick=()=>{if(!$('dn').value.trim())return smsg('Type a name first.');need('add',doAdf)};
+$('dn').onkeydown=e=>{if(e.key==='Enter')$('adc').click()};
+$('rst').onclick=()=>need('del',()=>{people=[];nid=1;sel=tgt=xt=null;cmp=[];save();renderSet();smsg('Tree cleared.')});
+/* siblings */
+let bt=null;
+function addRow(foc){const n=$('bl').children.length+1,d=document.createElement('div');d.className='sbr';d.innerHTML='<b>'+n+'</b><input placeholder="Name '+n+'" autocomplete="off" enterkeyhint="next">';$('bl').appendChild(d);if(foc)d.querySelector('input').focus()}
+function resetRows(foc){$('bl').innerHTML='';addRow(foc)}
+function renderSib(){const p=bt&&by(bt);$('bchip').hidden=!p;$('bbox').hidden=!p;
+  if(p){const k=kids(p.id);$('bchip').innerHTML=`Adding children under <b>${esc(p.name)}</b><small>${esc(sons(p))}</small><small>${k.length?'Already: '+esc(k.map(x=>x.name).join(', ')):'No children yet'}</small>`}}
+$('bq').oninput=()=>{const q=$('bq').value.trim();$('bsug').innerHTML=q?hitsHtml(match(q)):''};
+$('bsug').onclick=e=>{const x=e.target.closest('.sg');if(!x)return;bt=+x.dataset.pick;$('bq').value='';$('bsug').innerHTML='';renderSib();resetRows(true)};
+$('bl').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const r=e.target.closest('.sbr');if(!r||!e.target.value.trim())return;
+  const nx=r.nextElementSibling;if(nx)nx.querySelector('input').focus();else addRow(true)});
+function doSib(){const p=by(bt);if(!p)return;const have=new Set(kids(p.id).map(x=>x.name.toLowerCase())),skip=[];let n=0;
+  [...$('bl').querySelectorAll('input')].map(i=>i.value.replace(/\s+/g,' ').trim()).filter(Boolean).forEach(nm=>{if(have.has(nm.toLowerCase())){skip.push(nm);return}have.add(nm.toLowerCase());people.push({id:nid++,name:nm,f:p.id});n++});
+  sel=p.id;openPath(p.id);lexp.add(p.id);closed.delete(p.id);save();resetRows(false);renderSet();
+  smsg((n?'Added '+n+' child'+(n>1?'ren':'')+' under '+p.name+'.':'No new names.')+(skip.length?' Already there: '+skip.join(', ')+'.':''))}
+$('bgo').onclick=()=>{if(![...$('bl').querySelectorAll('input')].some(i=>i.value.trim()))return smsg('Type at least one name.');need('add',doSib)};
+/* export */
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+function fillFrom(){const c=chain(sel);$('from').innerHTML=c.map((p,i)=>`<option value="${i}">${ord(i+1)} · ${esc(p.name)}${i===0?' (this person)':''}</option>`).join('');$('from').value=c.length-1;pv()}
+function sub(){const c=chain(sel),k=+$('from').value;return c.slice(0,k+1).reverse()}
+function pv(){$('pv').textContent=sub().map(p=>p.name).join(' › ')}
+$('bd').onclick=()=>{$('shp').textContent='For '+by(sel).name;fillFrom();$('dmsg').textContent='';$('sheet').classList.remove('h')};
+$('cx').onclick=()=>$('sheet').classList.add('h');$('from').onchange=pv;
+$('fp').onclick=()=>{fmt='png';$('fp').classList.add('on');$('ff').classList.remove('on')};
+$('ff').onclick=()=>{fmt='pdf';$('ff').classList.add('on');$('fp').classList.remove('on')};
+function draw(list){const W=1080,cw=800,ch=92,gap=46,top=190,H=top+list.length*(ch+gap)+40,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle=P.bg;x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle=P.ink;x.font='700 46px Georgia,serif';x.fillText('Lineage of '+list[list.length-1].name,W/2,86);
+  x.font='26px system-ui,sans-serif';x.fillStyle=P.mute;x.fillText(list.length+' generations',W/2,132);
+  list.forEach((p,i)=>{const y=top+i*(ch+gap),px=(W-cw)/2,n=list.length-i;
+    if(i<list.length-1){x.strokeStyle=P.line;x.lineWidth=3;x.beginPath();x.moveTo(W/2,y+ch);x.lineTo(W/2,y+ch+gap);x.stroke()}
+    x.fillStyle=i===list.length-1?P.sel:P.card;x.strokeStyle=i===list.length-1?P.acc:P.line;x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(px,y,cw,ch,18):x.rect(px,y,cw,ch);x.fill();x.stroke();
+    let fs=40;x.font=fs+'px Georgia,serif';while(x.measureText(p.name).width>cw-170&&fs>18){fs-=2;x.font=fs+'px Georgia,serif'}
+    x.fillStyle=P.ink;x.fillText(p.name,W/2,y+ch/2+fs/3);
+    x.textAlign='right';x.font='24px system-ui,sans-serif';x.fillStyle=P.mute;x.fillText(ord(n),px+cw-24,y+ch/2+8);x.textAlign='center'});
+  return cv}
+async function pdf(cv){const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92)),jpg=new Uint8Array(await jb.arrayBuffer()),w=cv.width,h=cv.height,pw=595,ph=Math.round(h*pw/w),E=new TextEncoder(),parts=[],o=[];let len=0;
+  const put=b=>{const u=typeof b==='string'?E.encode(b):b;parts.push(u);len+=u.length};
+  put('%PDF-1.4\n');o[1]=len;put('1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n');o[2]=len;put('2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n');
+  o[3]=len;put(`3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>endobj\n`);
+  o[4]=len;put(`4 0 obj<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`);put(jpg);put('\nendstream endobj\n');
+  const c=`q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`;o[5]=len;put(`5 0 obj<</Length ${c.length}>>stream\n${c}\nendstream endobj\n`);
+  const xr=len;put('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(o[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'})}
+$('go').onclick=async()=>{const m=$('dmsg');
+  if(!DL){m.textContent='Downloads aren’t available in this view. Open the artifact link in the Claude app or browser.';return}
+  try{const l=sub(),cv=draw(l),nm='lineage-'+l[l.length-1].name.replace(/[^\w-]+/g,'_');
+    const data=fmt==='png'?await new Promise(r=>cv.toBlob(r,'image/png')):await pdf(cv);
+    await DL.save({filename:nm+'.'+fmt,data});m.textContent='Saved.'}catch(e){m.textContent=e&&e.code==='declined'?'Download cancelled.':'Couldn’t save the file here.'}};
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.add('h')};
+/* compare */
+let cmp=[];
+function build(){const ch=cmp.map(chain);let m=null;
+  if(ch.length>1)m=ch[0].find(p=>ch.every(c=>c.some(x=>x.id===p.id)))||null;
+  const roots=[],map={};
+  ch.forEach(c=>{let r=[...c].reverse();if(m)r=r.slice(r.findIndex(x=>x.id===m.id));let par=null;
+    r.forEach(p=>{let n=map[p.id];if(!n){n=map[p.id]={p,k:[]};if(par)par.k.push(n);else roots.push(n)}par=n})});
+  return{m,roots,ch}}
+function cmpAdd(id){if(cmp.includes(id))return;if(cmp.length>=5){$('cmsg').textContent='Up to 5 people at a time.';return}cmp.push(id);renderCmp()}
+function renderCmp(){cmp=cmp.filter(id=>by(id));
+  $('chips').innerHTML=cmp.map(id=>`<span class="chip" data-x="${id}">${esc(by(id).name)} ✕</span>`).join('')||'<span class="sum">Pick 2 to 5 people to compare their lineages.</span>';
+  $('cmsg').textContent='';
+  if(cmp.length<2){$('cres').innerHTML='';$('cact').hidden=true;$('csum').innerHTML='';return}
+  const{m,roots,ch}=build();
+  $('csum').innerHTML=m?`Common ancestor: <b>${esc(m.name)}</b><br>`+cmp.map((id,i)=>`${esc(by(id).name)}: ${ch[i].findIndex(x=>x.id===m.id)} generation(s) below`).join(' · '):'No single common ancestor. Each line goes up to its top.';
+  $('cres').innerHTML=chart(roots,{sel:new Set(cmp),meet:m&&m.id,path:new Set()});$('cact').hidden=false}
+$('bcp').onclick=()=>{cmpAdd(sel);tab('c')};
+$('cq').oninput=()=>{const q=$('cq').value.trim();$('csug').innerHTML=q?hitsHtml(match(q)):''};
+$('csug').onclick=e=>{const s=e.target.closest('.sg');if(!s)return;$('cq').value='';$('csug').innerHTML='';cmpAdd(+s.dataset.pick)};
+$('chips').onclick=e=>{const x=e.target.closest('[data-x]');if(x){cmp=cmp.filter(i=>i!==+x.dataset.x);renderCmp()}};
+function drawTree(roots,m){const NW=230,NH=74,GX=22,GY=64;let leaf=0,mx=0;
+  const lay=(n,d)=>{n.d=d;mx=Math.max(mx,d);if(!n.k.length)n.x=leaf++;else{n.k.forEach(k=>lay(k,d+1));n.x=(n.k[0].x+n.k[n.k.length-1].x)/2}};roots.forEach(r=>lay(r,0));
+  const W=Math.max(1080,leaf*(NW+GX)+80),H=240+(mx+1)*(NH+GY),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const ox=(W-(leaf*(NW+GX)-GX))/2,px=n=>ox+n.x*(NW+GX)+NW/2,py=n=>210+n.d*(NH+GY);
+  x.fillStyle=P.bg;x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle=P.ink;x.font='700 46px Georgia,serif';x.fillText('Shared lineage',W/2,80);
+  x.font='28px Georgia,serif';let t=cmp.map(i=>by(i).name).join('  ·  '),f=28;while(x.measureText(t).width>W-80&&f>14){f-=2;x.font=f+'px Georgia,serif'}x.fillText(t,W/2,124);
+  x.font='24px system-ui,sans-serif';x.fillStyle=P.mute;x.fillText(m?'Common ancestor: '+m.name:'No single common ancestor',W/2,162);
+  x.strokeStyle=P.line;x.lineWidth=3;
+  const ed=n=>n.k.forEach(k=>{const a=px(n),b=px(k),y1=py(n)+NH,y2=py(k),ym=(y1+y2)/2;x.beginPath();x.moveTo(a,y1);x.lineTo(a,ym);x.lineTo(b,ym);x.lineTo(b,y2);x.stroke();ed(k)});roots.forEach(ed);
+  const dn=n=>{const tg=cmp.includes(n.p.id),mt=m&&m.id===n.p.id,l=px(n)-NW/2,y=py(n);
+    x.fillStyle=tg?P.sel:P.card;x.strokeStyle=mt?'#c9962b':tg?P.acc:P.line;x.lineWidth=mt?5:3;x.beginPath();x.roundRect?x.roundRect(l,y,NW,NH,16):x.rect(l,y,NW,NH);x.fill();x.stroke();
+    let fs=28;x.font=fs+'px Georgia,serif';while(x.measureText(n.p.name).width>NW-24&&fs>12){fs-=2;x.font=fs+'px Georgia,serif'}
+    x.fillStyle=P.ink;x.textAlign='center';x.fillText(n.p.name,px(n),y+NH/2+fs/3);
+    if(mt){x.font='20px system-ui,sans-serif';x.fillStyle='#c9962b';x.fillText('common ancestor',px(n),y-12)}
+    n.k.forEach(dn)};roots.forEach(dn);return cv}
+async function cdl(f){const o=$('cmsg');if(!DL){o.textContent='Downloads aren’t available in this view.';return}
+  try{const{m,roots}=build(),cv=drawTree(roots,m),data=f==='png'?await new Promise(r=>cv.toBlob(r,'image/png')):await pdf(cv);
+    await DL.save({filename:'shared-lineage.'+f,data});o.textContent='Saved.'}catch(e){o.textContent=e&&e.code==='declined'?'Download cancelled.':'Couldn’t save the file here.'}}
+$('cpng').onclick=()=>cdl('png');$('cpdf').onclick=()=>cdl('pdf');
+/* looks */
+const D={bg:'#fffdf8',card:'#f3eee4',ink:'#2b2a27',mute:'#7a766d',line:'#d6cfc1',acc:'#2f6f5e',sel:'#dff0ea'};
+const TH={Auto:null,Parchment:{bg:'#f4ead5',card:'#fbf5e6',ink:'#3b2f1e',mute:'#8a7a5c',line:'#d8c7a0',acc:'#8a5a2b',sel:'#ecdcbd'},Night:{bg:'#14171c',card:'#1d222a',ink:'#e8ecf2',mute:'#8b95a5',line:'#323a47',acc:'#7aa2f7',sel:'#243049',dark:1},Ocean:{bg:'#eef5f8',card:'#ffffff',ink:'#16303b',mute:'#5d7a87',line:'#c3d8e0',acc:'#1f6f8b',sel:'#d6ebf3'}};
+let P=D;
+function applyTheme(n){const r=document.documentElement.style,t=TH[n]||null;
+  ['bg','card','ink','mute','line','acc','sel'].forEach(k=>t?r.setProperty('--'+k,t[k]):r.removeProperty('--'+k));
+  r.colorScheme=t?(t.dark?'dark':'light'):'';P=t||D;try{localStorage.setItem('ftheme',n)}catch(e){}
+  document.querySelectorAll('.lk').forEach(b=>b.classList.toggle('on',b.dataset.th===n))}
+$('looks').innerHTML=Object.keys(TH).map(k=>`<button class="lk" data-th="${k}"><i style="background:${TH[k]?TH[k].acc:'linear-gradient(90deg,#f4ead5 50%,#1d222a 50%)'}"></i>${k}</button>`).join('');
+$('looks').onclick=e=>{const b=e.target.closest('.lk');if(b)applyTheme(b.dataset.th)};
+{let c='Auto';try{c=localStorage.getItem('ftheme')||'Auto'}catch(e){}if(VIEW||EMB)c='Auto';applyTheme(TH[c]!==undefined?c:'Auto')}
+/* pins */
+const PIN={add:'2013',del:'5599'};let addOK=false,pinFn=null,pinK=null;
+function need(k,fn){if(EMB)return fn();if(k==='add'&&addOK)return fn();pinK=k;pinFn=fn;$('pt').textContent=k==='add'?'Enter PIN to add':'Enter PIN to delete';$('pi').value='';$('pe').textContent='';$('pinov').classList.remove('h');setTimeout(()=>$('pi').focus(),50)}
+function pinGo(){if($('pi').value===PIN[pinK]){if(pinK==='add')addOK=true;$('pinov').classList.add('h');const f=pinFn;pinFn=null;f&&f()}else{$('pe').textContent='Wrong PIN.';$('pi').value=''}}
+$('pgo').onclick=pinGo;$('pi').onkeydown=e=>{if(e.key==='Enter')pinGo()};$('pi').oninput=()=>{if($('pi').value.length===4)pinGo()};$('pcx').onclick=()=>{$('pinov').classList.add('h');pinFn=null};
+/* smart fill */
+const toks=l=>l.replace(/\s+/g,' ').trim().match(/[^\s(]+(?:\s*\([^)]*\))?/g)||[];
+function complete(line,min=2){const t=toks(line);if(t.length<min)return[];const lc=t.map(x=>x.toLowerCase()),norm=t.join(' ').toLowerCase(),out=[];
+  for(let i=0;i<=t.length-min&&!out.length;i++){const m=t.length-i;
+    people.forEach(p=>{const c=chain(p.id);if(c.length<m)return;let ok=true;
+      for(let j=0;j<m;j++){const nm=c[j].name.toLowerCase();if(j===m-1?!nm.startsWith(lc[i+j]):nm!==lc[i+j]){ok=false;break}}
+      if(!ok)return;const str=[...t.slice(0,i),...c.map(x=>x.name)].join(' ');
+      if(str.toLowerCase()!==norm&&!out.includes(str))out.push(str)})}
+  return out.slice(0,3)}
+let lsg=[];
+$('lin').oninput=()=>{const ls=$('lin').value.split('\n');lsg=complete(ls[ls.length-1]);
+  $('lsug').innerHTML=lsg.map((x,i)=>`<div class="sg" data-f="${i}"><small>Complete the lineage</small><b>${esc(x)}</b></div>`).join('')};
+$('lsug').onclick=e=>{const d=e.target.closest('[data-f]');if(!d)return;const ls=$('lin').value.split('\n');ls[ls.length-1]=lsg[+d.dataset.f];$('lin').value=ls.join('\n');lsg=[];$('lsug').innerHTML=''};
+/* delete */
+let xt=null;
+const subIds=id=>{const o=new Set([id]);let ch=true;while(ch){ch=false;people.forEach(p=>{if(p.f&&o.has(p.f)&&!o.has(p.id)){o.add(p.id);ch=true}})}return o};
+$('xq').oninput=()=>{const q=$('xq').value.trim();$('xsug').innerHTML=q?hitsHtml(match(q)):''};
+$('xsug').onclick=e=>{const d=e.target.closest('.sg');if(!d)return;xt=+d.dataset.pick;$('xq').value='';$('xsug').innerHTML='';renderDel()};
+let xb=null;
+function planDel(){const p=by(xt);if(!p)return null;let rem,top=null;
+  if($('xm').value==='sub')rem=subIds(xt);
+  else{const c=chain(xt),k=Math.min(+$('xto').value||0,c.length-1);top=c[k];rem=new Set(c.slice(0,k+1).map(x=>x.id));if($('xk').value==='all')subIds(xt).forEach(i=>rem.add(i))}
+  const nf=top&&top.f&&by(top.f)?top.f:null;
+  return{p,rem,nf,top,moved:people.filter(x=>!rem.has(x.id)&&x.f&&rem.has(x.f))}}
+function renderDel(){const p=xt&&by(xt);$('xchip').hidden=!p;$('xopt').hidden=!p;$('xdel').hidden=!p;if(!p){xb=null;return}
+  if(xb!==xt){xb=xt;const c=chain(xt);$('xto').innerHTML=c.map((a,i)=>`<option value="${i}">${i===0?'Only '+esc(a.name):'Up to '+esc(a.name)+' ('+i+' above)'}</option>`).join('');$('xto').value=Math.min(1,c.length-1)}
+  $('xstr').hidden=$('xm').value!=='str';
+  const d=planDel(),nm=[...d.rem].map(i=>by(i)&&by(i).name).filter(Boolean);
+  $('xchip').innerHTML=`Will remove <b>${d.rem.size}</b>: ${esc(nm.slice(0,6).join(', '))}${nm.length>6?' …':''}`+(d.moved.length?`<small>${d.moved.length} other person(s) will be reconnected to ${d.nf?esc(by(d.nf).name):'nobody (they become a top line)'}.</small>`:'')}
+$('xm').onchange=$('xto').onchange=$('xk').onchange=renderDel;
+$('xdel').onclick=()=>need('del',()=>{const d=planDel();if(!d)return;const{rem,nf,moved,p}=d;
+  moved.forEach(x=>x.f=nf);people=people.filter(x=>!rem.has(x.id));
+  const fb=nf||(p.f&&!rem.has(p.f)?p.f:null);
+  if(rem.has(sel))sel=fb&&by(fb)?fb:null;if(rem.has(tgt))tgt=null;cmp=cmp.filter(i=>!rem.has(i));xt=null;xb=null;save();renderSet();smsg('Deleted '+rem.size+(rem.size>1?' people.':' person.'))});
+/* fix lineage */
+let ft=null,fsg=[];
+function renderFix(){const p=ft&&by(ft);$('fchip').hidden=!p;$('fbox').hidden=!p;if(p)$('fchip').innerHTML=`Fixing <b>${esc(p.name)}</b><small>${esc(sons(p))}</small>`}
+$('fq').oninput=()=>{const q=$('fq').value.trim();$('fsug').innerHTML=q?hitsHtml(match(q)):''};
+$('fsug').onclick=e=>{const d=e.target.closest('.sg');if(!d)return;ft=+d.dataset.pick;$('fq').value='';$('fsug').innerHTML='';$('fl').value='';$('flsug').innerHTML='';renderFix()};
+$('fl').oninput=()=>{fsg=complete($('fl').value,1);$('flsug').innerHTML=fsg.map((x,i)=>`<div class="sg" data-f="${i}"><small>Complete the lineage</small><b>${esc(x)}</b></div>`).join('')};
+$('flsug').onclick=e=>{const d=e.target.closest('[data-f]');if(!d)return;$('fl').value=fsg[+d.dataset.f];fsg=[];$('flsug').innerHTML=''};
+async function doFix(){const p=by(ft);if(!p)return;const snap=JSON.stringify(people),n0=nid,old=chain(ft).slice(1).map(x=>x.id),line=$('fl').value.trim();
+  let nf=null;if(line){const l=await addAsk(line);if(l===false)return;nf=l?l.id:null}
+  if(nf&&subIds(ft).has(nf)){people=JSON.parse(snap);nid=n0;return smsg('That would put '+p.name+' under their own descendant.')}
+  by(ft).f=nf;let gone=0;
+  if($('fcl').checked){const keep=new Set(nf?chain(nf).map(x=>x.id):[]);
+    for(const id of old){if(keep.has(id)||kids(id).length)break;people=people.filter(x=>x.id!==id);gone++}}
+  sel=ft;openPath(ft);save();renderSet();smsg(p.name+' now follows the new lineage.'+(gone?' Removed '+gone+' old ancestor'+(gone>1?'s':'')+'.':''))}
+$('fgo').onclick=()=>{if(ft)need('del',doFix)};
+/* chart + anchor */
+let vmode='chart';
+let Z={s:1,x:0,y:0},needFit=true,lastN=-1,LAY=null,moved=false;const MINS=.04,MAXS=3;
+function dmap(){const ch={},m={};people.forEach(p=>{if(p.f)(ch[p.f]=ch[p.f]||[]).push(p.id)});const f=id=>m[id]!==undefined?m[id]:(m[id]=(ch[id]||[]).reduce((a,c)=>a+1+f(c),0));people.forEach(p=>f(p.id));return m}
+function levels(id){const ch={};people.forEach(p=>{if(p.f)(ch[p.f]=ch[p.f]||[]).push(p.id)});let cur=[id];const out=[];for(;;){const nx=cur.flatMap(i=>ch[i]||[]);if(!nx.length)break;out.push(nx.length);cur=nx}return out}
+function sizeVp(){const t=$('tree'),top=t.getBoundingClientRect().top+window.scrollY;t.style.height=Math.max(220,innerHeight-top-$('dock').offsetHeight)+'px'}
+function applyZ(){const c=document.querySelector('#tree .ch');if(c)c.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
+function fit(){const t=$('tree');if(!LAY)return;const vw=t.clientWidth,vh=t.clientHeight,s=Math.min(vw/LAY.W,vh/LAY.H,1.2);Z.s=Math.max(MINS,s);Z.x=(vw-LAY.W*Z.s)/2;Z.y=Math.max(6,(vh-LAY.H*Z.s)/2);applyZ()}
+function zoomAt(f,px,py){const s=Math.min(MAXS,Math.max(MINS,Z.s*f)),k=s/Z.s;Z.x=px-(px-Z.x)*k;Z.y=py-(py-Z.y)*k;Z.s=s;applyZ()}
+function centerOn(id){const q=LAY&&LAY.pos[id],t=$('tree'),c=t.querySelector('.ch');if(!q||!c)return;
+  c.getBoundingClientRect();c.style.transition='transform .4s ease';Z.s=Math.min(MAXS,Math.max(Z.s,.9));Z.x=t.clientWidth/2-q.cx*Z.s;Z.y=t.clientHeight/2-q.cy*Z.s;applyZ();setTimeout(()=>{c.style.transition=''},450)}
+(function(){const t=$('tree'),P=new Map();let lastD=1,drag=false;
+  const dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
+  const mid=()=>{const a=[...P.values()],r=t.getBoundingClientRect();return{x:(a[0].x+a[1].x)/2-r.left,y:(a[0].y+a[1].y)/2-r.top}};
+  t.addEventListener('pointerdown',e=>{if(vmode!=='chart')return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1){moved=false;drag=false}if(P.size===2){lastD=dist();moved=true;drag=true}});
+  t.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;
+    if(P.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;if(!drag){if(Math.hypot(dx,dy)<6)return;drag=true;moved=true;try{t.setPointerCapture(e.pointerId)}catch(_){}}Z.x+=dx;Z.y+=dy;p.x=e.clientX;p.y=e.clientY;applyZ()}
+    else if(P.size===2){const m0=mid();p.x=e.clientX;p.y=e.clientY;const m1=mid(),d=dist();Z.x+=m1.x-m0.x;Z.y+=m1.y-m0.y;zoomAt(d/lastD,m1.x,m1.y);lastD=d}});
+  const up=e=>{P.delete(e.pointerId)};t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
+  t.addEventListener('wheel',e=>{if(vmode!=='chart')return;e.preventDefault();const r=t.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  const cz=f=>zoomAt(f,t.clientWidth/2,t.clientHeight/2);
+  $('zi').onclick=()=>cz(1.4);$('zo').onclick=()=>cz(1/1.4);$('zf').onclick=()=>fit();
+  const rs=()=>{document.documentElement.style.setProperty('--dh',$('dock').offsetHeight+'px');if(vmode==='chart'&&!$('vw').hidden&&people.length)sizeVp()};
+  if(window.ResizeObserver)new ResizeObserver(rs).observe($('dock'));addEventListener('resize',rs);rs()})();
+const treeOf=p=>{const ks=kids(p.id),c=closed.has(p.id)&&ks.length>0;return{p,c,k:c?[]:ks.map(treeOf)}};
+function chart(roots,o){const NW=104,NH=46,GX=10,GY=34,LM=40,CW=100,RH=18,GH=15;
+  const dc=o.cnt?dmap():null,cc=[];
+  const walk=(n,d)=>{cc[d]=(cc[d]||0)+1;n.k.forEach(k=>walk(k,d+1))};roots.forEach(r=>walk(r,0));
+  if(o.cnt){cc.length=0;people.forEach(p=>{const d=chain(p.id).length-1;cc[d]=(cc[d]||0)+1})}
+  const grp=n=>{n.k.forEach(grp);if(o.group){const lv=n.k.filter(c=>!c.k.length&&!c.c);if(lv.length>=2)n.k=n.k.filter(c=>c.k.length||c.c).concat([{g:lv.map(c=>c.p),k:[]}])}};roots.forEach(grp);
+  let cur=0,mx=0;const rh=[];
+  const lay=(n,d)=>{n.d=d;mx=Math.max(mx,d);
+    if(n.g){const c=n.g.length,cols=c<=6?1:c<=12?2:c<=24?3:4,rows=Math.ceil(c/cols);n.cols=cols;n.w=Math.max(NW,cols*CW+8);n.h=GH+rows*RH+8}else{n.w=NW;n.h=NH}
+    rh[n.d]=Math.max(rh[n.d]||0,n.h);
+    if(!n.k.length){n.cx=cur+n.w/2;cur+=n.w+GX}else{n.k.forEach(k=>lay(k,d+1));n.cx=(n.k[0].cx+n.k[n.k.length-1].cx)/2}};
+  roots.forEach(r=>lay(r,0));
+  const ty=[];let y=8;for(let d=0;d<=mx;d++){ty[d]=y;y+=rh[d]+GY}
+  const W=LM+cur-GX+6,H=y-GY+8,pos={};
+  const pl=n=>{n.X=LM+n.cx;n.Y=ty[n.d]+(rh[n.d]-n.h)/2;if(n.g)n.g.forEach(p=>pos[p.id]={cx:n.X,cy:n.Y+n.h/2});else pos[n.p.id]={cx:n.X,cy:n.Y+n.h/2};n.k.forEach(pl)};roots.forEach(pl);
+  let bg='',pa='',nd='';
+  for(let d=0;d<=mx;d++){if(d%2===0)bg+=`<div class="bd" style="top:${ty[d]-8}px;height:${rh[d]+16}px;width:${W}px"></div>`;
+    bg+=`<div class="gl" style="top:${ty[d]+rh[d]/2-12}px">G${d+1}${o.cnt?`<br><b>${cc[d]}</b>`:''}</div>`}
+  const inP=n=>n.g?n.g.some(p=>o.path.has(p.id)):o.path.has(n.p.id);
+  const go=n=>{n.k.forEach(k=>{const a=n.X,b=k.X,y1=n.Y+n.h,y2=k.Y,ym=(y1+y2)/2;pa+=`<path class="${inP(k)&&inP(n)?'hi':''}" d="M${a},${y1}V${ym}H${b}V${y2}"/>`;go(k)});
+    if(n.g){nd+=`<div class="nd gp${inP(n)?' ip':''}" style="left:${n.X-n.w/2}px;top:${n.Y}px;width:${n.w}px;height:${n.h}px"><div class="gh">${n.g.length} siblings</div><div class="gg" style="grid-template-columns:repeat(${n.cols},1fr)">${n.g.map(p=>`<span class="gn${o.sel.has(p.id)?' sel':''}${o.meet===p.id?' meet':''}" data-id="${p.id}" title="${esc(p.name)}">${esc(p.name)}</span>`).join('')}</div></div>`}
+    else{nd+=`<div class="nd${o.path.has(n.p.id)?' ip':''}${o.sel.has(n.p.id)?' sel':''}${o.meet===n.p.id?' meet':''}${n.c?' col':''}" data-id="${n.p.id}" style="left:${n.X-n.w/2}px;top:${n.Y}px;width:${n.w}px;height:${n.h}px">${esc(n.p.name)}</div>`;
+      if(dc&&dc[n.p.id])nd+=`<div class="cb" style="left:${n.X}px;top:${n.Y+n.h-7}px">${n.c?'+':''}${dc[n.p.id]}</div>`}};
+  roots.forEach(go);
+  if(o.cnt)LAY={W,H,pos};
+  return `<div class="ch" style="width:${W}px;height:${H}px">${bg}<svg width="${W}" height="${H}">${pa}</svg>${nd}</div>`}
+$('vt').onclick=()=>{vmode=vmode==='chart'?'list':'chart';$('vt').textContent=vmode==='chart'?'List view':'Chart view';needFit=true;render(vmode==='list')};
+function askAnchor(top,cs){return new Promise(res=>{$('ak').textContent='“'+top+'” is already in the tree. Where does it fit?';
+  $('al').innerHTML=cs.slice(0,6).map(p=>`<button class="g" data-a="${p.id}">${esc(p.name)}<br><small>${esc(sons(p))}</small></button>`).join('')+'<button class="g" data-a="new">Keep it as a separate new line</button>';
+  $('ask').classList.remove('h');const done=v=>{$('ask').classList.add('h');res(v)};
+  $('al').onclick=e=>{const b=e.target.closest('[data-a]');if(b)done(b.dataset.a==='new'?null:+b.dataset.a)};$('ax').onclick=()=>done(false)})}
+async function addAsk(line){const t=toks(line);if(!t.length)return null;const top=t[t.length-1],cs=people.filter(p=>p.name.toLowerCase()===top.toLowerCase());
+  let anc=null;if(cs.length&&!cs.some(p=>!p.f)){anc=await askAnchor(top,cs);if(anc===false)return false}
+  return addLin(line,anc)}
+(async()=>{try{DL=await window.claude?.use('downloads')}catch(e){}
+  if(!DL)DL={save:async({filename,data})=>{const ty=/\.pdf$/.test(filename)?'application/pdf':'image/png',b=new Blob([data],{type:ty}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}})();
+if(VIEW)document.body.classList.add('vo');
+/* drop any old service worker / cache of this app so updates always show */
+if(GEN_MODE==='admin'&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{const here=new URL('./',location.href).href,mine=rs.filter(r=>r.scope===here);if(!mine.length)return;
+  Promise.all(mine.map(r=>r.unregister())).then(()=>window.caches?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))):0).then(()=>{try{if(!sessionStorage.getItem('gen_sw_reload')){sessionStorage.setItem('gen_sw_reload','1');location.reload()}}catch(e){}})}).catch(()=>{})}
+$('sync').onclick=()=>{setSync('connecting');pull().then(push)};
+load();lastSig=sig();if(sel&&by(sel))openPath(sel);tab('v');
+pull();setInterval(pull,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+</script></body></html>
