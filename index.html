@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Family Tree</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f5e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family Tree">
 <style>
 :root{--bg:#faf7f2;--card:#fff;--ink:#2b2a27;--mute:#7a766d;--line:#d6cfc1;--acc:#2f6f5e;--sel:#dff0ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b19;--card:#292723;--ink:#f0ece4;--mute:#9b968b;--line:#4a463e;--acc:#6fc4ab;--sel:#24403a;color-scheme:dark}}
@@ -118,9 +119,12 @@ body{padding-bottom:calc(var(--dh,210px) + 24px)}body.cv{padding-bottom:0;overfl
 .sb{margin:2px 0 4px 8px;padding-left:10px;border-left:2px solid var(--line)}.sl{font-size:12px;color:var(--mute);margin-top:6px}
 .sbr{display:flex;align-items:center;gap:8px}.sbr b{width:22px;text-align:right;color:var(--mute);font-weight:600}
 body.vo #ts,body.vo #ba{display:none}body.vo #tabs{grid-template-columns:1fr 1fr}body.vo .btns{grid-template-columns:1fr 1fr}
+.seg.t{grid-template-columns:1fr 1fr 1fr}.seg.t button{padding:11px 2px;font-size:14px}
+.btns{grid-template-columns:repeat(4,1fr);gap:6px}.btns button{font-size:12.5px;padding:11px 2px}
+body.vo #bdl{display:none}
 </style></head><body>
 <div id="vw">
- <div class="hd"><div style="display:flex;justify-content:space-between;align-items:center"><h1>Family Tree <span id="sdot" style="font-size:11px" title=""></span></h1><button class="s" id="vt">List view</button></div><input id="q" placeholder="Search a name to view the lineage…" autocomplete="off" enterkeyhint="search"><div id="sug"></div></div>
+ <div class="hd"><div style="display:flex;justify-content:space-between;align-items:center"><h1>Family Tree <span id="sdot" style="font-size:11px" title=""></span></h1><span style="display:flex;gap:6px"><button class="s" id="inst" hidden>Install</button><button class="s" id="vt">List view</button></span></div><input id="q" placeholder="Search a name to view the lineage…" autocomplete="off" enterkeyhint="search"><div id="sug"></div></div>
  <div id="cap" class="cap"><span id="capt"></span><span style="display:flex;gap:6px"><button class="s" id="xa">Expand all</button><button class="s" id="ca">Collapse all</button></span></div>
  <main id="tree"></main>
  <div id="zb" hidden><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zf" aria-label="Fit all">⤢</button></div>
@@ -142,19 +146,21 @@ body.vo #ts,body.vo #ba{display:none}body.vo #tabs{grid-template-columns:1fr 1fr
  <section class="pn"><h2>Look</h2><p>Also used for the downloaded images.</p><div id="looks" class="looks"></div></section>
  <section class="pn"><h2>Fix a lineage</h2><p>Added the wrong ancestors? Find the person, then type the correct ancestors (father first, then grandfather…). The person moves to the right line, with everyone below them. Needs the delete PIN.</p><input id="fq" placeholder="Find the person…" autocomplete="off"><div id="fsug"></div><div id="fchip" hidden></div>
  <div id="fbox" hidden style="display:grid;gap:8px"><textarea id="fl" rows="2" placeholder="Father  Grandfather  …"></textarea><div id="flsug"></div><label style="font-size:13.5px;color:var(--mute)"><input type="checkbox" id="fcl" checked style="width:auto"> Remove the old ancestors if nothing else hangs from them</label><button id="fgo">Fix lineage</button></div></section>
- <section class="pn"><h2>Delete</h2><p>Find a person, then choose what to remove: just them and everyone below, or a stretch of the lineage from them up to an ancestor. Needs the delete PIN.</p><input id="xq" placeholder="Find the person…" autocomplete="off"><div id="xsug"></div><div id="xchip" hidden></div>
- <div id="xopt" hidden style="display:grid;gap:8px"><select id="xm"><option value="sub">This person and everyone below</option><option value="str">A stretch of the lineage, up to an ancestor…</option></select>
- <div id="xstr" hidden style="display:grid;gap:8px"><select id="xto"></select><select id="xk"><option value="keep">Keep the people below, reconnect them above</option><option value="all">Delete the people below too</option></select></div></div>
+ <section class="pn" id="dsec"><h2>Delete</h2><p>Find a person, then choose: only them, them and their descendants, or them and their ancestors. Needs the delete PIN.</p><input id="xq" placeholder="Find the person…" autocomplete="off"><div id="xsug"></div><div id="xchip" hidden></div>
+ <div id="xopt" hidden style="display:grid;gap:8px"><select id="xm"><option value="one">Only this person (children move up to his father)</option><option value="sub">This person and all his descendants</option><option value="str">This person and his ancestors…</option></select>
+ <div id="xstr" hidden style="display:grid;gap:8px"><select id="xto"></select><select id="xk"><option value="keep">Keep his descendants, reconnect them above</option><option value="all">Also delete his descendants</option></select></div></div>
  <button class="dng" id="xdel" hidden>Delete…</button></section>
  <section class="pn"><h2>Data</h2><p id="cnt"></p><p id="syn"></p><button class="g" id="sync">Sync now</button><button class="g" id="rst">Start over</button></section>
 </div>
-<div id="dock"><div id="card"><b id="sn"></b><div id="path"></div><div id="lv"></div><div class="btns"><button class="g" id="ba">+ Descendant</button><button class="g" id="bcp">+ Compare</button><button id="bd">Download</button></div></div>
+<div id="dock"><div id="card"><b id="sn"></b><div id="path"></div><div id="lv"></div><div class="btns"><button class="g" id="ba">+ Descendant</button><button class="g" id="bcp">+ Compare</button><button id="bd">Download</button><button class="dng" id="bdl">Delete</button></div></div>
 <nav id="tabs"><button id="tv" class="on">🌳 View</button><button id="tc">⚖️ Compare</button><button id="ts">⚙️ Settings</button></nav></div>
 <div id="ask" class="h"><div class="sh"><h2 id="ak"></h2><div id="al" style="display:grid;gap:8px"></div><button class="g" id="ax">Cancel</button></div></div>
 <div id="pinov" class="h"><div class="sh"><h2 id="pt"></h2><input id="pi" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off"><div id="pe" style="color:#b3382c;min-height:18px"></div><button id="pgo">Unlock</button><button class="g" id="pcx">Cancel</button></div></div>
 <div id="sheet" class="h"><div class="sh">
  <h2>Download lineage</h2><div id="shp" style="color:var(--mute)"></div>
- <label for="from">Start from (counting back from this person)</label><select id="from"></select>
+ <label>Include</label><div class="seg t" id="scope"><button data-sc="anc" class="on">Ancestors</button><button data-sc="desc">Descendants</button><button data-sc="both">Both</button></div>
+ <label for="from" id="lfrom">Ancestors: start from (counting back from this person)</label><select id="from"></select>
+ <label for="dd" id="ldd">Descendants: how far down</label><select id="dd"></select>
  <label>Format</label><div class="seg"><button id="fp" class="on">Image (PNG)</button><button id="ff">PDF</button></div>
  <div id="pv"></div>
  <button id="go">Download</button><button class="g" id="cx">Close</button>
@@ -162,7 +168,7 @@ body.vo #ts,body.vo #ba{display:none}body.vo #tabs{grid-template-columns:1fr 1fr
 </div></div>
 <script>
 /*@MODE@*/const GEN_MODE='admin';/*@END@*/
-const GEN_VER='2026-12-07 · v6';
+const GEN_VER='2026-12-07 · v7';
 const VIEW=GEN_MODE==='view',EMB=GEN_MODE==='admin-embed',LSK=VIEW?'famtree3v':'famtree3';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let people=[],nid=1,sel=null,tgt=null,fmt='png',closed=new Set(),lexp=new Set(),anchor=null,DM={},DL=null;
@@ -275,9 +281,18 @@ function doSib(){const p=by(bt);if(!p)return;const have=new Set(kids(p.id).map(x
 $('bgo').onclick=()=>{if(![...$('bl').querySelectorAll('input')].some(i=>i.value.trim()))return smsg('Type at least one name.');need('add',doSib)};
 /* export */
 const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
-function fillFrom(){const c=chain(sel);$('from').innerHTML=c.map((p,i)=>`<option value="${i}">${ord(i+1)} · ${esc(p.name)}${i===0?' (this person)':''}</option>`).join('');$('from').value=c.length-1;pv()}
+function fillFrom(){const c=chain(sel);$('from').innerHTML=c.map((p,i)=>`<option value="${i}">${ord(i+1)} · ${esc(p.name)}${i===0?' (this person)':''}</option>`).join('');$('from').value=c.length-1;const L=levels(sel);$('dd').innerHTML='<option value="0">All generations</option>'+L.map((_,i)=>`<option value="${i+1}">${i+1} generation${i?'s':''} below</option>`).join('');setScope(scope)}
 function sub(){const c=chain(sel),k=+$('from').value;return c.slice(0,k+1).reverse()}
-function pv(){$('pv').textContent=sub().map(p=>p.name).join(' › ')}
+let scope='anc';const SCN={anc:'lineage-',desc:'descendants-',both:'tree-'};
+function pv(){const p=by(sel);if(!p)return;let t=scope!=='desc'?sub().map(x=>x.name).join(' › '):p.name;
+  if(scope!=='anc'){const L=levels(sel),mx=+$('dd').value||0,u=mx?L.slice(0,mx):L,n=u.reduce((a,b)=>a+b,0);
+    t+=' + '+(n?n+' descendant'+(n>1?'s':'')+' over '+u.length+' generation'+(u.length>1?'s':''):'no descendants')}
+  $('pv').textContent=t}
+function setScope(s){scope=s;document.querySelectorAll('#scope button').forEach(b=>b.classList.toggle('on',b.dataset.sc===s));
+  $('lfrom').hidden=$('from').hidden=s==='desc';$('ldd').hidden=$('dd').hidden=s==='anc';pv()}
+$('scope').onclick=e=>{const b=e.target.closest('[data-sc]');if(b)setScope(b.dataset.sc)};$('dd').onchange=pv;
+const dTree=(p,l)=>({p,k:l===0?[]:kids(p.id).map(c=>dTree(c,l-1))}),cnt=n=>n.reduce((a,x)=>a+1+cnt(x.k),0);
+function gTree(mx){let n=dTree(by(sel),mx||Infinity);if(scope==='both'){const up=sub();for(let i=up.length-2;i>=0;i--)n={p:up[i],k:[n]}}return[n]}
 $('bd').onclick=()=>{$('shp').textContent='For '+by(sel).name;fillFrom();$('dmsg').textContent='';$('sheet').classList.remove('h')};
 $('cx').onclick=()=>$('sheet').classList.add('h');$('from').onchange=pv;
 $('fp').onclick=()=>{fmt='png';$('fp').classList.add('on');$('ff').classList.remove('on')};
@@ -302,7 +317,11 @@ async function pdf(cv){const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9
   return new Blob(parts,{type:'application/pdf'})}
 $('go').onclick=async()=>{const m=$('dmsg');
   if(!DL){m.textContent='Downloads aren’t available in this view. Open the artifact link in the Claude app or browser.';return}
-  try{const l=sub(),cv=draw(l),nm='lineage-'+l[l.length-1].name.replace(/[^\w-]+/g,'_');
+  try{let cv,nm;
+    if(scope==='anc'){const l=sub();cv=draw(l);nm=l[l.length-1].name}
+    else{if(scope==='desc'&&!kids(sel).length){m.textContent='No descendants to include.';return}
+      const p=by(sel),r=gTree(+$('dd').value||0),n=cnt(r);cv=drawTree(r,{title:scope==='desc'?'Descendants':'Ancestors & descendants',line:p.name,sub:n+' people',hl:new Set([sel]),m:null});nm=p.name}
+    nm=SCN[scope]+nm.replace(/[^\w-]+/g,'_');
     const data=fmt==='png'?await new Promise(r=>cv.toBlob(r,'image/png')):await pdf(cv);
     await DL.save({filename:nm+'.'+fmt,data});m.textContent='Saved.'}catch(e){m.textContent=e&&e.code==='declined'?'Download cancelled.':'Couldn’t save the file here.'}};
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.add('h')};
@@ -326,23 +345,23 @@ $('bcp').onclick=()=>{cmpAdd(sel);tab('c')};
 $('cq').oninput=()=>{const q=$('cq').value.trim();$('csug').innerHTML=q?hitsHtml(match(q)):''};
 $('csug').onclick=e=>{const s=e.target.closest('.sg');if(!s)return;$('cq').value='';$('csug').innerHTML='';cmpAdd(+s.dataset.pick)};
 $('chips').onclick=e=>{const x=e.target.closest('[data-x]');if(x){cmp=cmp.filter(i=>i!==+x.dataset.x);renderCmp()}};
-function drawTree(roots,m){const NW=230,NH=74,GX=22,GY=64;let leaf=0,mx=0;
+function drawTree(roots,o){const m=o.m,NW=230,NH=74,GX=22,GY=64;let leaf=0,mx=0;
   const lay=(n,d)=>{n.d=d;mx=Math.max(mx,d);if(!n.k.length)n.x=leaf++;else{n.k.forEach(k=>lay(k,d+1));n.x=(n.k[0].x+n.k[n.k.length-1].x)/2}};roots.forEach(r=>lay(r,0));
-  const W=Math.max(1080,leaf*(NW+GX)+80),H=240+(mx+1)*(NH+GY),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const W=Math.max(1080,leaf*(NW+GX)+80),H=240+(mx+1)*(NH+GY),sc=Math.min(1,14000/W,14000/H,Math.sqrt(16e6/(W*H))),cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);const x=cv.getContext('2d');x.scale(sc,sc);
   const ox=(W-(leaf*(NW+GX)-GX))/2,px=n=>ox+n.x*(NW+GX)+NW/2,py=n=>210+n.d*(NH+GY);
-  x.fillStyle=P.bg;x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle=P.ink;x.font='700 46px Georgia,serif';x.fillText('Shared lineage',W/2,80);
-  x.font='28px Georgia,serif';let t=cmp.map(i=>by(i).name).join('  ·  '),f=28;while(x.measureText(t).width>W-80&&f>14){f-=2;x.font=f+'px Georgia,serif'}x.fillText(t,W/2,124);
-  x.font='24px system-ui,sans-serif';x.fillStyle=P.mute;x.fillText(m?'Common ancestor: '+m.name:'No single common ancestor',W/2,162);
+  x.fillStyle=P.bg;x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle=P.ink;x.font='700 46px Georgia,serif';x.fillText(o.title,W/2,80);
+  x.font='28px Georgia,serif';let t=o.line,f=28;while(x.measureText(t).width>W-80&&f>14){f-=2;x.font=f+'px Georgia,serif'}x.fillText(t,W/2,124);
+  x.font='24px system-ui,sans-serif';x.fillStyle=P.mute;x.fillText(o.sub,W/2,162);
   x.strokeStyle=P.line;x.lineWidth=3;
   const ed=n=>n.k.forEach(k=>{const a=px(n),b=px(k),y1=py(n)+NH,y2=py(k),ym=(y1+y2)/2;x.beginPath();x.moveTo(a,y1);x.lineTo(a,ym);x.lineTo(b,ym);x.lineTo(b,y2);x.stroke();ed(k)});roots.forEach(ed);
-  const dn=n=>{const tg=cmp.includes(n.p.id),mt=m&&m.id===n.p.id,l=px(n)-NW/2,y=py(n);
+  const dn=n=>{const tg=o.hl.has(n.p.id),mt=m&&m.id===n.p.id,l=px(n)-NW/2,y=py(n);
     x.fillStyle=tg?P.sel:P.card;x.strokeStyle=mt?'#c9962b':tg?P.acc:P.line;x.lineWidth=mt?5:3;x.beginPath();x.roundRect?x.roundRect(l,y,NW,NH,16):x.rect(l,y,NW,NH);x.fill();x.stroke();
     let fs=28;x.font=fs+'px Georgia,serif';while(x.measureText(n.p.name).width>NW-24&&fs>12){fs-=2;x.font=fs+'px Georgia,serif'}
     x.fillStyle=P.ink;x.textAlign='center';x.fillText(n.p.name,px(n),y+NH/2+fs/3);
     if(mt){x.font='20px system-ui,sans-serif';x.fillStyle='#c9962b';x.fillText('common ancestor',px(n),y-12)}
     n.k.forEach(dn)};roots.forEach(dn);return cv}
 async function cdl(f){const o=$('cmsg');if(!DL){o.textContent='Downloads aren’t available in this view.';return}
-  try{const{m,roots}=build(),cv=drawTree(roots,m),data=f==='png'?await new Promise(r=>cv.toBlob(r,'image/png')):await pdf(cv);
+  try{const{m,roots}=build(),cv=drawTree(roots,{title:'Shared lineage',line:cmp.map(i=>by(i).name).join('  ·  '),sub:m?'Common ancestor: '+m.name:'No single common ancestor',hl:new Set(cmp),m}),data=f==='png'?await new Promise(r=>cv.toBlob(r,'image/png')):await pdf(cv);
     await DL.save({filename:'shared-lineage.'+f,data});o.textContent='Saved.'}catch(e){o.textContent=e&&e.code==='declined'?'Download cancelled.':'Couldn’t save the file here.'}}
 $('cpng').onclick=()=>cdl('png');$('cpdf').onclick=()=>cdl('pdf');
 /* looks */
@@ -380,13 +399,14 @@ const subIds=id=>{const o=new Set([id]);let ch=true;while(ch){ch=false;people.fo
 $('xq').oninput=()=>{const q=$('xq').value.trim();$('xsug').innerHTML=q?hitsHtml(match(q)):''};
 $('xsug').onclick=e=>{const d=e.target.closest('.sg');if(!d)return;xt=+d.dataset.pick;$('xq').value='';$('xsug').innerHTML='';renderDel()};
 let xb=null;
-function planDel(){const p=by(xt);if(!p)return null;let rem,top=null;
-  if($('xm').value==='sub')rem=subIds(xt);
+function planDel(){const p=by(xt);if(!p)return null;let rem,top=null;const md=$('xm').value;
+  if(md==='sub')rem=subIds(xt);
+  else if(md==='one'){top=p;rem=new Set([xt])}
   else{const c=chain(xt),k=Math.min(+$('xto').value||0,c.length-1);top=c[k];rem=new Set(c.slice(0,k+1).map(x=>x.id));if($('xk').value==='all')subIds(xt).forEach(i=>rem.add(i))}
   const nf=top&&top.f&&by(top.f)?top.f:null;
   return{p,rem,nf,top,moved:people.filter(x=>!rem.has(x.id)&&x.f&&rem.has(x.f))}}
 function renderDel(){const p=xt&&by(xt);$('xchip').hidden=!p;$('xopt').hidden=!p;$('xdel').hidden=!p;if(!p){xb=null;return}
-  if(xb!==xt){xb=xt;const c=chain(xt);$('xto').innerHTML=c.map((a,i)=>`<option value="${i}">${i===0?'Only '+esc(a.name):'Up to '+esc(a.name)+' ('+i+' above)'}</option>`).join('');$('xto').value=Math.min(1,c.length-1)}
+  if(xb!==xt){xb=xt;const c=chain(xt);$('xto').innerHTML=c.length<2?'<option value="0">No ancestors on record</option>':c.map((a,i)=>i?`<option value="${i}">${i===c.length-1?'All the way to ':'Up to '}${esc(a.name)} (${i} above)</option>`:'').join('');$('xto').value=c.length-1}
   $('xstr').hidden=$('xm').value!=='str';
   const d=planDel(),nm=[...d.rem].map(i=>by(i)&&by(i).name).filter(Boolean);
   $('xchip').innerHTML=`Will remove <b>${d.rem.size}</b>: ${esc(nm.slice(0,6).join(', '))}${nm.length>6?' …':''}`+(d.moved.length?`<small>${d.moved.length} other person(s) will be reconnected to ${d.nf?esc(by(d.nf).name):'nobody (they become a top line)'}.</small>`:'')}
@@ -475,6 +495,24 @@ if(VIEW)document.body.classList.add('vo');
 if(GEN_MODE==='admin'&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{const here=new URL('./',location.href).href,mine=rs.filter(r=>r.scope===here);if(!mine.length)return;
   Promise.all(mine.map(r=>r.unregister())).then(()=>window.caches?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))):0).then(()=>{try{if(!sessionStorage.getItem('gen_sw_reload')){sessionStorage.setItem('gen_sw_reload','1');location.reload()}}catch(e){}})}).catch(()=>{})}
 $('sync').onclick=()=>{setSync('connecting');pull().then(push)};
+$('bdl').onclick=()=>{if(!sel||!by(sel))return;xt=sel;xb=null;tab('s');$('dsec').scrollIntoView()};
+/* install */
+(function(){if(EMB)return;const btn=$('inst'),st=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(st())return;btn.hidden=false;let dip=null;
+  try{const ic=n=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#2f6f5e';x.fillRect(0,0,n,n);x.strokeStyle='#fff';x.fillStyle='#fff';x.lineWidth=n*.035;x.lineCap='round';
+      const N=[[.5,.24],[.3,.5],[.7,.5],[.2,.76],[.4,.76],[.7,.76]],E=[[0,1],[0,2],[1,3],[1,4],[2,5]];
+      E.forEach(([a,b])=>{x.beginPath();x.moveTo(N[a][0]*n,N[a][1]*n);x.lineTo(N[b][0]*n,N[b][1]*n);x.stroke()});
+      N.forEach(q=>{x.beginPath();x.arc(q[0]*n,q[1]*n,n*.075,0,7);x.fill()});return c.toDataURL('image/png')},
+    i1=ic(192),i2=ic(512),base=location.href.split('#')[0].split('?')[0],
+    mf={name:'Family Tree',short_name:'Family Tree',id:base,start_url:base,scope:base.replace(/[^\/]*$/,''),display:'standalone',background_color:'#faf7f2',theme_color:'#2f6f5e',icons:[{src:i1,sizes:'192x192',type:'image/png',purpose:'any'},{src:i2,sizes:'512x512',type:'image/png',purpose:'any'}]},
+    l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));document.head.appendChild(l);
+    const a=document.createElement('link');a.rel='apple-touch-icon';a.href=i1;document.head.appendChild(a)}catch(e){}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+  addEventListener('appinstalled',()=>{btn.hidden=true;dip=null});
+  btn.onclick=async()=>{if(dip){const d=dip;dip=null;try{d.prompt();const r=await d.userChoice;if(r&&r.outcome==='accepted')btn.hidden=true}catch(e){}return}
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    $('ak').textContent='Install Family Tree';
+    $('al').innerHTML='<div class="sum">'+(ios?'In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.':'Open the browser menu (⋮) and tap <b>Install app</b> or <b>Add to Home screen</b>. If it isn’t there, open this page in Chrome first.')+'</div>';
+    $('ax').textContent='Close';$('ask').classList.remove('h');$('ax').onclick=()=>{$('ask').classList.add('h');$('ax').textContent='Cancel'}}})();
 load();lastSig=sig();if(sel&&by(sel))openPath(sel);tab('v');
 pull();setInterval(pull,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 </script></body></html>
